@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Online Banking System</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 960px;
+      background: #020617;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      border: 1px solid #1f2937;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 12px;
+      font-weight: 600;
+    }
+
+    .muted {
+      color: #9ca3af;
+      font-size: 0.9rem;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card {
+      background: #020617;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid #1f2937;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+      color: #9ca3af;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      outline: none;
+      font-size: 0.9rem;
+    }
+
+    input:focus, select:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px #38bdf8;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: #38bdf8;
+      color: #020617;
+      font-weight: 600;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    button:hover {
+      background: #0ea5e9;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      background: #111827;
+      color: #e5e7eb;
+      border: 1px solid #374151;
+    }
+
+    .btn-secondary:hover {
+      background: #1f2937;
+    }
+
+    .flex {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: #111827;
+      color: #9ca3af;
+      border: 1px solid #1f2937;
+    }
+
+    .balance {
+      font-size: 1.8rem;
+      font-weight: 600;
+    }
+
+    .positive {
+      color: #4ade80;
+    }
+
+    .negative {
+      color: #f97373;
+    }
+
+    .transactions {
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .tx-row {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr 0.8fr;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid #111827;
+      font-size: 0.85rem;
+    }
+
+    .tx-row:last-child {
+      border-bottom: none;
+    }
+
+    .tx-amount {
+      text-align: right;
+      font-weight: 500;
+    }
+
+    .tx-meta {
+      color: #9ca3af;
+      font-size: 0.8rem;
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 0.85rem;
+    }
+
+    .status.ok {
+      color: #4ade80;
+    }
+
+    .status.error {
+      color: #f97373;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .login-wrapper {
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    .pill-tabs {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 999px;
+      background: #020617;
+      border: 1px solid #1f2937;
+    }
+
+    .pill-tabs button {
+      border-radius: 999px;
+      background: transparent;
+      border: none;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .pill-tabs button.active {
+      background: #111827;
+      color: #e5e7eb;
+    }
+
+    @media (max-width: 720px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- LOGIN VIEW -->
+    <div id="loginView">
+      <div class="login-wrapper card">
+        <h1>NovaBank</h1>
+        <p class="muted">Demo online banking system (front‑end only, no real accounts).</p>
+
+        <div style="height: 12px;"></div>
+
+        <label for="loginUser">Username</label>
+        <input id="loginUser" type="text" placeholder="e.g. alice" />
+
+        <div style="height: 8px;"></div>
+
+        <label for="loginPin">PIN</label>
+        <input id="loginPin" type="password" placeholder="4‑digit PIN" maxlength="4" />
+
+        <div style="height: 16px;"></div>
+
+        <button id="loginBtn" style="width: 100%;">Sign in</button>
+
+        <div id="loginStatus" class="status"></div>
+
+        <div style="height: 16px;"></div>
+        <p class="muted">
+          Demo users:<br />
+          <strong>alice / 1111</strong> — Main account<br />
+          <strong>bob / 2222</strong> — Secondary account
+        </p>
+      </div>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <div id="dashboardView" class="hidden">
+      <div class="flex-between">
+        <div>
+          <h1 id="welcomeTitle">Welcome</h1>
+          <p class="muted">Online banking dashboard (local demo, no backend).</p>
+        </div>
+        <div class="flex" style="gap: 12px;">
+          <div class="tag" id="currentUserTag"></div>
+          <button id="logoutBtn" class="btn-secondary">Log out</button>
+        </div>
+      </div>
+
+      <div style="height: 16px;"></div>
+
+      <div class="grid grid-2">
+        <!-- BALANCE + SUMMARY -->
+        <div class="card">
+          <div class="flex-between">
+            <div>
+              <h2>Current balance</h2>
+              <p class="muted" id="balanceDate"></p>
+            </div>
+            <div class="balance positive" id="balanceValue">€0.00</div>
+          </div>
+
+          <div style="height: 16px;"></div>
+
+          <div class="grid grid-2">
+            <div>
+              <p class="muted">Total incoming</p>
+              <p class="positive" id="totalIn">+€0.00</p>
+            </div>
+            <div>
+              <p class="muted">Total outgoing</p>
+              <p class="negative" id="totalOut">−€0.00</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRANSFER FORM -->
+        <div class="card">
+          <div class="flex-between">
+            <h2>Transfer money</h2>
+            <div class="pill-tabs">
+              <button id="tabInternal" class="active">To NovaBank user</button>
+              <button id="tabExternal">External (mock)</button>
+            </div>
+          </div>
+
+          <div style="height: 12px;"></div>
+
+          <div id="internalTransferForm">
+            <label for="toUser">Recipient username</label>
+            <input id="toUser" type="text" placeholder="e.g. bob" />
+
+            <div style="height: 8px;"></div>
+
+            <label for="amount">Amount (€)</label>
+            <input id="amount" type="number" min="1" step="0.01" placeholder="100" />
+
+            <div style="height: 16px;"></div>
+            <button id="transferBtn">Send transfer</button>
+          </div>
+
+          <div id="externalTransferForm" class="hidden">
+            <label for="extIban">IBAN</label>
+            <input id="extIban" type="text" placeholder="DE00 0000 0000 0000 0000 00" />
+
+            <div style="height: 8px;"></div>
+
+            <label for="extAmount">Amount (€)</label>
+            <input id="extAmount" type="number" min="1" step="0.01" placeholder="250" />
+
+            <div style="height: 16px;"></div>
+            <button id="extTransferBtn">Send external transfer</button>
+          </div>
+
+          <div id="transferStatus" class="status"></div>
+        </div>
+      </div>
+
+      <div style="height: 16px;"></div>
+
+      <!-- TRANSACTIONS -->
+      <div class="card">
+        <div class="flex-between">
+          <h2>Transactions</h2>
+          <span class="muted" id="txCountLabel">0 transactions</span>
+        </div>
+
+        <div style="height: 8px;"></div>
+
+        <div class="transactions" id="txList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Demo data (in-memory only) ---
+    const accounts = [
+      {
+        username: "alice",
+        pin: "1111",
+        owner: "Alice Martin",
+        balance: 2500,
+        transactions: [
+          { type: "in", amount: 1200, description: "Salary", date: "2026-04-01T09:00:00Z" },
+          { type: "out", amount: 80, description: "Groceries", date: "2026-04-02T17:30:00Z" },
+          { type: "out", amount: 40, description: "Restaurant", date: "2026-04-05T20:10:00Z" },
+        ],
+      },
+      {
+        username: "bob",
+        pin: "2222",
+        owner: "Bob Dupont",
+        balance: 800,
+        transactions: [
+          { type: "in", amount: 300, description: "Freelance", date: "2026-04-03T11:00:00Z" },
+          { type: "out", amount: 50, description: "Cinema", date: "2026-04-04T19:45:00Z" },
+        ],
+      },
+    ];
+
+    let currentAccount = null;
+
+    // --- DOM elements ---
+    const loginView = document.getElementById("loginView");
+    const dashboardView = document.getElementById("dashboardView");
+
+    const loginUser = document.getElementById("loginUser");
+    const loginPin = document.getElementById("loginPin");
+    const loginBtn = document.getElementById("loginBtn");
+    const loginStatus = document.getElementById("loginStatus");
+
+    const welcomeTitle = document.getElementById("welcomeTitle");
+    const currentUserTag = document.getElementById("currentUserTag");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const balanceDate = document.getElementById("balanceDate");
+    const balanceValue = document.getElementById("balanceValue");
+    const totalIn = document.getElementById("totalIn");
+    const totalOut = document.getElementById("totalOut");
+
+    const tabInternal = document.getElementById("tabInternal");
+    const tabExternal = document.getElementById("tabExternal");
+    const internalTransferForm = document.getElementById("internalTransferForm");
+    const externalTransferForm = document.getElementById("externalTransferForm");
+
+    const toUser = document.getElementById("toUser");
+    const amount = document.getElementById("amount");
+    const transferBtn = document.getElementById("transferBtn");
+
+    const extIban = document.getElementById("extIban");
+    const extAmount = document.getElementById("extAmount");
+    const extTransferBtn = document.getElementById("extTransferBtn");
+
+    const transferStatus = document.getElementById("transferStatus");
+    const txList = document.getElementById("txList");
+    const txCountLabel = document.getElementById("txCountLabel");
+
+    // --- Helpers ---
+    function formatCurrency(value) {
+      return value.toLocaleString("de-DE", {
+        style: "currency",
+        currency: "EUR",
+      });
+    }
+
+    function formatDate(dateStr) {
+      const d = new Date(dateStr);
+      return d.toLocaleString("en-GB", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    function showStatus(el, message, type = "ok") {
+      el.textContent = message;
+      el.classList.remove("ok", "error");
+      if (message) el.classList.add(type);
+    }
+
+    function updateSummary() {
+      if (!currentAccount) return;
+
+      const now = new Date();
+      balanceDate.textContent = `As of ${now.toLocaleString()}`;
+      balanceValue.textContent = formatCurrency(currentAccount.balance);
+      balanceValue.classList.toggle("positive", currentAccount.balance >= 0);
+      balanceValue.classList.toggle("negative", currentAccount.balance < 0);
+
+      let incoming = 0;
+      let outgoing = 0;
+      currentAccount.transactions.forEach((tx) => {
+        if (tx.type === "in") incoming += tx.amount;
+        else outgoing += tx.amount;
+      });
+
+      totalIn.textContent = "+" + formatCurrency(incoming);
+      totalOut.textContent = "−" + formatCurrency(outgoing);
+    }
+
+    function renderTransactions() {
+      if (!currentAccount) return;
+      txList.innerHTML = "";
+
+      const txs = [...currentAccount.transactions].sort(
+        (a, b) => new Date(b.date) - new Date(a.date)
+      );
+
+      txs.forEach((tx) => {
+        const row = document.createElement("div");
+        row.className = "tx-row";
+
+        const desc = document.createElement("div");
+        desc.innerHTML = `<strong>${tx.description}</strong><div class="tx-meta">${formatDate(
+          tx.date
+        )}</div>`;
+
+        const type = document.createElement("div");
+        type.innerHTML =
+          tx.type === "in"
+            ? '<span class="tag">Incoming</span>'
+            : '<span class="tag">Outgoing</span>';
+
+        const amountEl = document.createElement("div");
+        amountEl.className = "tx-amount";
+        amountEl.textContent =
+          (tx.type === "in" ? "+" : "−") + formatCurrency(tx.amount);
+
+        row.appendChild(desc);
+        row.appendChild(type);
+        row.appendChild(amountEl);
+
+        txList.appendChild(row);
+      });
+
+      txCountLabel.textContent = `${txs.length} transaction${txs.length === 1 ? "" : "s"}`;
+    }
+
+    function switchToDashboard(account) {
+      currentAccount = account;
+      welcomeTitle.textContent = `Welcome, ${account.owner.split(" ")[0]}`;
+      currentUserTag.textContent = `${account.owner} · @${account.username}`;
+
+      loginView.classList.add("hidden");
+      dashboardView.classList.remove("hidden");
+
+      updateSummary();
+      renderTransactions();
+      showStatus(transferStatus, "");
+    }
+
+    function logout() {
+      currentAccount = null;
+      loginUser.value = "";
+      loginPin.value = "";
+      loginStatus.textContent = "";
+      loginView.classList.remove("hidden");
+      dashboardView.classList.add("hidden");
+    }
+
+    // --- Event handlers ---
+    loginBtn.addEventListener("click", () => {
+      const user = loginUser.value.trim().toLowerCase();
+      const pin = loginPin.value.trim();
+
+      const account = accounts.find(
+        (acc) => acc.username === user && acc.pin === pin
+      );
+
+      if (!account) {
+        showStatus(loginStatus, "Invalid username or PIN.", "error");
+        return;
+      }
+
+      showStatus(loginStatus, "");
+      switchToDashboard(account);
+    });
+
+    loginPin.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") loginBtn.click();
+    });
+
+    logoutBtn.addEventListener("click", logout);
+
+    // Tabs: internal vs external transfer
+    tabInternal.addEventListener("click", () => {
+      tabInternal.classList.add("active");
+      tabExternal.classList.remove("active");
+      internalTransferForm.classList.remove("hidden");
+      externalTransferForm.classList.add("hidden");
+      showStatus(transferStatus, "");
+    });
+
+    tabExternal.addEventListener("click", () => {
+      tabExternal.classList.add("active");
+      tabInternal.classList.remove("active");
+      externalTransferForm.classList.remove("hidden");
+      internalTransferForm.classList.add("hidden");
+      showStatus(transferStatus, "");
+    });
+
+    // Internal transfer
+    transferBtn.addEventListener("click", () => {
+      if (!currentAccount) return;
+
+      const recipientUser = toUser.value.trim().toLowerCase();
+      const value = Number(amount.value);
+
+      if (!recipientUser || !value || value <= 0) {
+        showStatus(transferStatus, "Enter a valid recipient and amount.", "error");
+        return;
+      }
+
+      if (recipientUser === currentAccount.username) {
+        showStatus(transferStatus, "You cannot transfer to yourself.", "error");
+        return;
+      }
+
+      const recipient = accounts.find((acc) => acc.username === recipientUser);
+      if (!recipient) {
+        showStatus(transferStatus, "Recipient not found.", "error");
+        return;
+      }
+
+      if (currentAccount.balance < value) {
+        showStatus(transferStatus, "Insufficient funds.", "error");
+        return;
+      }
+
+      // Perform transfer (in-memory)
+      currentAccount.balance -= value;
+      recipient.balance += value;
+
+      const now = new Date().toISOString();
+      currentAccount.transactions.push({
+        type: "out",
+        amount: value,
+        description: `Transfer to @${recipient.username}`,
+        date: now,
+      });
+      recipient.transactions.push({
+        type: "in",
+        amount: value,
+        description: `Transfer from @${currentAccount.username}`,
+        date: now,
+      });
+
+      updateSummary();
+      renderTransactions();
+      toUser.value = "";
+      amount.value = "";
+      showStatus(transferStatus, "Transfer completed successfully.", "ok");
+    });
+
+    // External transfer (mock)
+    extTransferBtn.addEventListener("click", () => {
+      if (!currentAccount) return;
+
+      const iban = extIban.value.trim();
+      const value = Number(extAmount.value);
+
+      if (!iban || !value || value <= 0) {
+        showStatus(transferStatus, "Enter a valid IBAN and amount.", "error");
+        return;
+      }
+
+      if (currentAccount.balance < value) {
+        showStatus(transferStatus, "Insufficient funds.", "error");
+        return;
+      }
+
+      currentAccount.balance -= value;
+      const now = new Date().toISOString();
+      currentAccount.transactions.push({
+        type: "out",
+        amount: value,
+        description: `External transfer to ${iban}`,
+        date: now,
+      });
+
+      updateSummary();
+      renderTransactions();
+      extIban.value = "";
+      extAmount.value = "";
+      showStatus(transferStatus, "External transfer simulated (no real payment).", "ok");
+    });
+  </script>
+</body>
+</html>
